@@ -1,0 +1,11 @@
+acionar_sirene_manual:
+  alias: "Acionar Sirene Máxima"
+  sequence:
+    - service: shell_command.ativar_sirene
+  mode: single
+
+desarmar_sistema_seguro:
+  alias: "Desarmar Alarme Residencial"
+  sequence:
+    - service: shell_command.desarmar_alarme
+  mode: single

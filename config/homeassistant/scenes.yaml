@@ -1,0 +1,19 @@
+- id: 'modo_dissuasao_estrobo'
+  name: 'Modo Dissuasão Estrobo'
+  entities:
+    light.refletor_fundos:
+      state: 'on'
+      brightness: 255
+      effect: 'strobe'
+    light.refletor_frente:
+      state: 'on'
+      brightness: 255
+
+- id: 'vigilia_normal'
+  name: 'Vigília Normal Noturna'
+  entities:
+    light.refletor_fundos:
+      state: 'off'
+    light.refletor_frente:
+      state: 'on'
+      brightness: 50

@@ -1,0 +1,56 @@
+default_config:
+
+frontend:
+  themes: !include_dir_merge_named themes
+
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+    - 10.10.99.0/24
+
+# Conexão com o Banco de Dados MySQL para Histórico de Longo Prazo
+recorder:
+  db_url: mysql://seg_user:SenhaUserDb123!@127.0.0.1:3306/seguranca_residencial?charset=utf8mb4
+  auto_purge: false
+  include:
+    entities:
+      - binary_sensor.barreira_fundo_esquerda
+      - binary_sensor.barreira_fundo_centro
+      - binary_sensor.barreira_frente
+      - binary_sensor.frigate_person_detected
+      - alarm_control_panel.alarme_residencial
+
+# Configuração MQTT
+mqtt:
+  binary_sensor:
+    - name: "Barreira IVA Fundos Esquerda"
+      state_topic: "residencia/seguranca/sensores/fundo_esquerda/estado"
+      value_template: "{{ value_json.status }}"
+      payload_on: "VIOLADO"
+      payload_off: "NORMAL"
+      device_class: motion
+
+    - name: "Barreira IVA Fundos Centro"
+      state_topic: "residencia/seguranca/sensores/fundo_centro/estado"
+      value_template: "{{ value_json.status }}"
+      payload_on: "VIOLADO"
+      payload_off: "NORMAL"
+      device_class: motion
+
+    - name: "Frigate IA Detecção Humano"
+      state_topic: "frigate/events"
+      value_template: "{{ 'ON' if value_json.after.label == 'person' else 'OFF' }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: occupancy
+
+# Comandos de Execução do Sistema (Shell e Asterisk AMI)
+shell_command:
+  disparar_ura_asterisk: "python3 /opt/seguranca-residencial/scripts/acionar_ura.py"
+  ativar_sirene: "bash /opt/seguranca-residencial/scripts/acionar_sirene.sh 100"
+  desarmar_alarme: "bash /opt/seguranca-residencial/scripts/desarmar_alarme.sh"
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml

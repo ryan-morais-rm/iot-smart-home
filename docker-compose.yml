@@ -1,0 +1,110 @@
+version: '3.8'
+
+services:
+  # Orquestrador Central de Automação
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    environment:
+      - TZ=America/Sao_Paulo
+    volumes:
+      - ./config/homeassistant:/config
+      - /run/dbus:/run/dbus:ro
+      - /dev/serial/by-id:/dev/serial/by-id
+    depends_on:
+      - mosquitto
+      - mysql_seguranca
+
+  # Broker MQTT para Telemetria e Eventos
+  mosquitto:
+    container_name: mosquitto
+    image: eclipse-mosquitto:2.0
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "8883:8883"
+    volumes:
+      - ./config/mosquitto/config:/mosquitto/config
+      - ./config/mosquitto/passwords:/mosquitto/passwords
+      - ./config/mosquitto/certs:/mosquitto/certs
+      - ./data/mosquitto_data:/mosquitto/data
+      - ./data/mosquitto_log:/mosquitto/log
+
+  # NVR com IA Edge (Coral Edge TPU)
+  frigate:
+    container_name: frigate
+    image: ghcr.io/blakeblackshear/frigate:stable
+    restart: unless-stopped
+    shm_size: "128mb"
+    privileged: true
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    volumes:
+      - ./config/frigate/config.yml:/config/config.yml
+      - /mnt/storage_cftv/frigate_recordings:/media/frigate/recordings
+      - /mnt/storage_cftv/frigate_snapshots:/media/frigate/clips
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    ports:
+      - "5000:5000"
+      - "8554:8554"
+    depends_on:
+      - mosquitto
+
+  # Central Telefônica IP-PBX Asterisk 20
+  asterisk:
+    container_name: asterisk
+    image: andrius/asterisk:20-cert
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./config/asterisk:/etc/asterisk
+      - ./data/asterisk_spool:/var/spool/asterisk
+      - ./config/asterisk/sounds/tts:/var/lib/asterisk/sounds/tts
+
+  # Banco de Dados de Auditoria e Eventos
+  mysql_seguranca:
+    container_name: mysql_seguranca
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: SenhaSeguraRootDb123!
+      MYSQL_DATABASE: seguranca_residencial
+      MYSQL_USER: seg_user
+      MYSQL_PASSWORD: SenhaUserDb123!
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./config/mysql/conf.d:/etc/mysql/conf.d
+      - ./config/mysql/init:/docker-entrypoint-initdb.d
+      - ./data/mysql_data:/var/lib/mysql
+
+  # Servidor WireGuard VPN
+  wireguard:
+    container_name: wireguard
+    image: lscr.io/linuxserver/wireguard:latest
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+      - SERVERURL=meualarme.ddns.net
+      - SERVERPORT=51820
+      - PEERS=proprietario_smartphone,proprietario_notebook
+      - INTERNAL_SUBNET=10.10.99.0
+    ports:
+      - "51820:51820/udp"
+    volumes:
+      - ./config/wireguard:/config
+      - /lib/modules:/lib/modules
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1

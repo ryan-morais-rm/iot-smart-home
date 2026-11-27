@@ -1,0 +1,21 @@
+# Dados e volumes persistentes em runtime
+data/
+data/*
+data/**
+*.log
+
+# Home Assistant runtime
+config/homeassistant/.storage/
+config/homeassistant/.ha_run.lock
+config/homeassistant/home-assistant.log*
+config/homeassistant/home-assistant_v2.db*
+
+# Caches e temporários
+__pycache__/
+*.py[cod]
+*.class
+.cache/
+.DS_Store
+
+# Ponto de montagem CFTV
+/mnt/storage_cftv/**

@@ -1,0 +1,33 @@
+- id: 'alarme_invasao_convergente'
+  alias: 'Alarme: Invasão Confirmada nos Fundos'
+  description: 'Aciona estrobo, TTS na corneta, liga para o proprietário via Asterisk e grava no MySQL'
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.barreira_iva_fundos_esquerda
+      to: 'on'
+  condition: []
+  action:
+    # 1. Ativa cena de iluminação estroboscópica
+    - service: scene.turn_on
+      target:
+        entity_id: scene.modo_dissuasao_estrobo
+    # 2. Executa chamada Asterisk com URA interativa
+    - service: shell_command.disparar_ura_asterisk
+    # 3. Notificação Push com snapshot (WireGuard)
+    - service: notify.notify
+      data:
+        title: "ALERTA CRÍTICO: INVASÃO DETECTADA"
+        message: "Violação confirmada no muro dos fundos (Árvore 3). Chamada telefônica em andamento."
+  mode: single
+
+- id: 'alerta_queda_energia_nobreak'
+  alias: 'Alerta: Queda de Energia Elétrica'
+  trigger:
+    - platform: state
+      entity_id: sensor.nobreak_status
+      to: 'OB' # On Battery
+  action:
+    - service: notify.notify
+      data:
+        title: "AVISO: Queda de Energia Elétrica"
+        message: "Nobreak assumiu a carga. Autonomia estimada: 5h20min. Câmeras operando em modo econômico."
