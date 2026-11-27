@@ -1,0 +1,129 @@
+# =====================================================================
+# Planta e parametros do sistema (fonte unica de verdade do simulador)
+# Terreno do Relatorio: 360 m2 (12 m x 30 m), casa ao centro, 1,5 m de
+# afastamento lateral, 3 arvores (1 na frente, 2 frutiferas nos fundos).
+# Eixo x = largura (0..12), eixo y = comprimento (0 = rua/frente, 30 = fundos)
+# =====================================================================
+
+simulacao:
+  duracao_s: 3600        # tempo simulado
+  passo_s: 1.0
+  seed: 42
+  velocidade: 120        # segundos simulados por segundo real
+
+terreno:
+  largura: 12
+  comprimento: 30
+  afastamento_lateral: 1.5
+  casa: {x_min: 1.5, x_max: 10.5, y_min: 10, y_max: 20}
+  portao: [6, 0]
+  arvores:
+    - {id: arvore_frente,  pos: [6, 4],  raio: 2.5, frutifera: false}
+    - {id: arvore_fundos1, pos: [3, 26], raio: 2.5, frutifera: true}
+    - {id: arvore_fundos2, pos: [9, 26], raio: 2.5, frutifera: true}
+  # Zonas (a primeira que contem o ponto vence)
+  zonas:
+    - {id: entrada,      x: [4.5, 7.5],  y: [7, 10]}
+    - {id: lateral_esq,  x: [0, 1.5],    y: [10, 20]}
+    - {id: lateral_dir,  x: [10.5, 12],  y: [10, 20]}
+    - {id: frente,       x: [0, 12],     y: [0, 10]}
+    - {id: fundos,       x: [0, 12],     y: [20, 30]}
+
+# ---------------------------------------------------------------- rede
+rede:
+  segmentos:
+    sensores: 192.168.30.0/24     # VLAN IoT (ESP32)
+    cameras:  192.168.31.0/24     # segmento proprio das cameras
+  perda_wifi: 0.02                # 2% de perda por tentativa
+  # Politica de firewall (default: negar)
+  firewall:
+    - {de: sensores, para: gateway,  porta: "1884/udp", acao: permitir}
+    - {de: sensores, para: broker,   porta: "1883/tcp", acao: permitir}
+    - {de: cameras,  para: broker,   porta: "1883/tcp", acao: permitir}
+    - {de: sensores, para: internet, porta: "*",        acao: negar}
+    - {de: cameras,  para: internet, porta: "*",        acao: negar}
+  # Quedas de rede programadas (testa a fila local / funcionamento offline)
+  falhas:
+    - {t: 1750, duracao_s: 90, tipo: wifi}
+
+# --------------------------------------------------------- dispositivos
+dispositivos:
+  - {id: pir_frente,   tipo: pir, zona: frente,      pos: [6, 2],      alcance: 7, limiar: 0.15, enlace: wifi, segmento: sensores}
+  - {id: pir_entrada,  tipo: pir, zona: entrada,     pos: [6, 8.5],    alcance: 4, limiar: 0.15, enlace: wifi, segmento: sensores}
+  - {id: pir_lat_esq,  tipo: pir, zona: lateral_esq, pos: [0.75, 15],  alcance: 8, limiar: 0.15, enlace: wifi, segmento: sensores}
+  - {id: pir_lat_dir,  tipo: pir, zona: lateral_dir, pos: [11.25, 15], alcance: 8, limiar: 0.15, enlace: wifi, segmento: sensores}
+  - {id: pir_fundos,   tipo: pir, zona: fundos,      pos: [6, 21.5],   alcance: 8, limiar: 0.15, enlace: wifi, segmento: sensores}
+  - {id: contato_porta,         tipo: contato, zona: entrada, pos: [6, 10], raio: 1.0, enlace: wifi, segmento: sensores}
+  - {id: contato_janela_fundos, tipo: contato, zona: fundos,  pos: [4, 20], raio: 1.0, enlace: wifi, segmento: sensores}
+  - id: cam_frente
+    tipo: camera
+    zona: frente
+    pos: [6, 9.5]
+    direcao: [0, -1]        # aponta para o portao
+    fov_graus: 100
+    alcance: 12
+    limiar_pessoa: 0.60     # abaixo disso a deteccao vira "movimento"
+    enlace: ethernet
+    segmento: cameras
+    video: {resolucao: 1080p, fps: 15, bitrate_kbps: 1500, clip_s: 15}
+  - id: cam_fundos
+    tipo: camera
+    zona: fundos
+    pos: [8, 20]
+    direcao: [0, 1]
+    fov_graus: 100
+    alcance: 12
+    limiar_pessoa: 0.60
+    enlace: ethernet
+    segmento: cameras
+    video: {resolucao: 1080p, fps: 15, bitrate_kbps: 1500, clip_s: 15}
+
+# Disparo espurio do PIR (ruido eletronico), eventos por hora por sensor
+ruido_espurio_pir_hora: 2
+
+# Atuadores (modulo rele 5V): 1 sirene geral + 1 refletor por zona
+atuadores:
+  - {id: sirene_casa,          tipo: sirene,   zona: casa}
+  - {id: refletor_frente,      tipo: refletor, zona: frente}
+  - {id: refletor_fundos,      tipo: refletor, zona: fundos}
+  - {id: refletor_entrada,     tipo: refletor, zona: entrada}
+  - {id: refletor_lateral_esq, tipo: refletor, zona: lateral_esq}
+  - {id: refletor_lateral_dir, tipo: refletor, zona: lateral_dir}
+
+# ------------------------------------------------- mundo (ground truth)
+ruido:                    # eventos naturais do terreno
+  gato:  {taxa_hora: 5,  duracao_s: [20, 90], velocidade: 0.8, intensidade: [0.35, 0.70]}
+  folha: {taxa_hora: 40, duracao_s: [2, 4],   intensidade: [0.05, 0.35]}
+  galho: {taxa_hora: 6,  duracao_s: [1, 2],   intensidade: [0.20, 0.50]}
+  fruto: {taxa_hora: 8,  duracao_s: [1, 2],   intensidade: [0.15, 0.45]}   # so frutiferas
+
+invasoes:                 # tentativas de invasao roteirizadas
+  - {id: invasor_1, t_inicio: 600,  velocidade: 1.2, descricao: "portao -> porta da frente",
+     trajeto: [[6, 0], [6, 5], [6, 9.8]]}
+  - {id: invasor_2, t_inicio: 1800, velocidade: 1.2, descricao: "divisa esquerda -> janela dos fundos (durante queda de Wi-Fi)",
+     trajeto: [[0.75, 0], [0.75, 15], [0.75, 19], [4, 20.3]]}
+  - {id: invasor_3, t_inicio: 2700, velocidade: 1.2, descricao: "muro dos fundos -> janela dos fundos",
+     trajeto: [[11.5, 29.5], [9, 22], [4, 20.3]]}
+
+# --------------------------------------------- decisao (Home Assistant)
+decisao:
+  regra: dois_sinais_independentes
+  janela_s: 10                 # janela de correlacao (segundos simulados)
+  cooldown_alerta_s: 20        # evita alertas repetidos na mesma camada
+  # Zonas de exclusao: PIR fraco (folha/fruto/galho) e ignorado nessas zonas
+  zonas_exclusao:
+    - {zona: frente, min_intensidade_pir: 0.50}
+    - {zona: fundos, min_intensidade_pir: 0.50}
+  # Zonas em camadas (requisito avancado) e severidade por camada
+  camadas:
+    perimetro: [lateral_esq, lateral_dir]
+    jardim:    [frente, fundos]
+    entrada:   [entrada]
+  severidade: {perimetro: media, jardim: alta, entrada: critica}
+  vizinhas:                    # zonas adjacentes contam como "mesma regiao"
+    frente:      [entrada, lateral_esq, lateral_dir]
+    entrada:     [frente]
+    lateral_esq: [frente, fundos]
+    lateral_dir: [frente, fundos]
+    fundos:      [lateral_esq, lateral_dir]
+  dissuasao: {refletor_s: 60, sirene_s: 60, sirene_confirmada_s: 120}

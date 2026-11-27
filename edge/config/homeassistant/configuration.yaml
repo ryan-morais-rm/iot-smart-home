@@ -1,0 +1,14 @@
+# Home Assistant REAL (opcional, perfil "ha" do docker-compose).
+# Ele apenas ASSINA os mesmos topicos do broker, como painel.
+# Depois de subir: Configuracoes > Dispositivos > Adicionar integracao > MQTT
+#   host: mosquitto  porta: 1883
+default_config:
+
+mqtt:
+  sensor:
+    - name: "Ultima ocorrencia (zona)"
+      state_topic: "residencia/ocorrencias/confirmada"
+      value_template: "{{ value_json.zona }} / {{ value_json.severidade }}"
+    - name: "Ultima ocorrencia (confianca)"
+      state_topic: "residencia/ocorrencias/confirmada"
+      value_template: "{{ value_json.confianca }}"
