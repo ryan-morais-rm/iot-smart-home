@@ -117,6 +117,51 @@ class TestFilaOffline(unittest.TestCase):
         self.assertEqual(recebidos[0]["enviado_sim_t"], 130.0)      # e registra o atraso
 
 
+class TestServicosSimulados(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+        from borda.servicos_simulados import Historico, ServicosSimulados
+        self.tmp = tempfile.TemporaryDirectory()
+        self.bus = MemoryBus()
+        self.hist = Historico(Path(self.tmp.name) / "h.db")
+        self.servicos = ServicosSimulados(self.bus, self.hist, atraso_s=0, prob_atende=1.0)
+        self.servicos.iniciar()
+        self.notif = []
+        self.bus.subscribe("residencia/servicos/notificacao", lambda t, d: self.notif.append(d))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def alerta(self, n=1, t=100.0):
+        return {"id": f"ocorr-{n:04d}", "timestamp": "x", "zona": "fundos", "camada": "jardim", "severidade": "alta",
+                "confianca": 0.9, "acao_tomada": ["sirene"], "hash_evidencia": "h" * 64,
+                "sim_t": t, "sim_t_decisao": t, "emitido_em": 0.0}
+
+    def test_notifica_e_registra_com_internet(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.bus.publish(TOPICO_OCORRENCIA, self.alerta())
+        self.assertEqual(self.notif[-1]["estado"], "entregue")
+        self.assertEqual(self.hist.linhas()[0][3], "entregue")
+
+    def test_internet_fora_enfileira_e_reenvia_ao_voltar(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.bus.publish("residencia/status/roteador", {"wifi": "up", "internet": "down", "sim_t": 90.0})
+            self.bus.publish(TOPICO_OCORRENCIA, self.alerta(t=100.0))
+            self.assertEqual(self.notif[-1]["estado"], "enfileirada")
+            self.assertEqual(self.hist.linhas()[0][3], "enfileirada")      # registro local nao depende da internet
+            self.bus.publish("residencia/status/roteador", {"wifi": "up", "internet": "up", "sim_t": 160.0})
+        self.assertEqual(self.notif[-1]["estado"], "entregue")
+        self.assertEqual(self.notif[-1]["atraso_s_sim"], 60.0)              # 160 - 100
+
+
+class TestPlanta(unittest.TestCase):
+    def test_svg_valido(self):
+        import xml.etree.ElementTree as ET
+        from borda.planta import gerar
+        raiz = ET.fromstring(gerar(carregar()))
+        self.assertTrue(raiz.tag.endswith("svg"))
+
+
 class TestSimulacaoCompleta(unittest.TestCase):
     def test_fluxo_ponta_a_ponta(self):
         from borda.dryrun import montar
@@ -129,6 +174,9 @@ class TestSimulacaoCompleta(unittest.TestCase):
         self.assertGreaterEqual(r["deteccao"]["detectadas"], 2)
         self.assertGreater(r["rede_e_fila"]["eventos_retidos_em_fila"], 0)   # queda de Wi-Fi gerou fila
         self.assertGreater(r["video"]["mb_por_dia_estimado"], 0)
+        sv = r["servicos_simulados"]
+        self.assertGreater(sv["ocorrencias_recebidas"], 0)
+        self.assertGreaterEqual(sv["enfileiradas_por_queda_de_internet"], 1)   # queda de internet programada
 
     def test_reprodutivel_com_mesma_seed(self):
         from borda.dryrun import montar

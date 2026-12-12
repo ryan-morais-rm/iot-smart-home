@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="618" height="820" viewBox="0 0 618 820" font-family="Arial, sans-serif" font-size="11">
+<rect width="618" height="820" fill="white"/>
+<text x="50" y="22" font-size="15" font-weight="bold">Planta do terreno: 12 m x 30 m (360 m²)</text>
+<defs><clipPath id="lote"><rect x="50" y="50" width="288" height="720"/></clipPath></defs>
+<rect x="50" y="530" width="288" height="240" fill="#dcedc8" stroke="#bbb" stroke-dasharray="4 3"/>
+<text x="194.0" y="544" text-anchor="middle" fill="#555" font-size="10">fundos</text>
+<rect x="50" y="50" width="288" height="240" fill="#dcedc8" stroke="#bbb" stroke-dasharray="4 3"/>
+<text x="194.0" y="64" text-anchor="middle" fill="#555" font-size="10">frente</text>
+<rect x="302.0" y="290" width="36.0" height="240" fill="#e1bee7" stroke="#bbb" stroke-dasharray="4 3"/>
+<text x="320.0" y="304" text-anchor="middle" fill="#555" font-size="10">lat.dir</text>
+<rect x="50" y="290" width="36.0" height="240" fill="#e1bee7" stroke="#bbb" stroke-dasharray="4 3"/>
+<text x="68.0" y="304" text-anchor="middle" fill="#555" font-size="10">lat.esq</text>
+<rect x="158.0" y="218" width="72.0" height="72" fill="#ffe0b2" stroke="#bbb" stroke-dasharray="4 3"/>
+<text x="194.0" y="232" text-anchor="middle" fill="#555" font-size="10">entrada</text>
+<rect x="50" y="50" width="288" height="720" fill="none" stroke="black" stroke-width="2"/>
+<rect x="86.0" y="290" width="216.0" height="240" fill="#cfd8dc" stroke="#455a64" stroke-width="2"/>
+<text x="194.0" y="410.0" text-anchor="middle" fill="#37474f" font-size="14">CASA</text>
+<circle cx="194" cy="146" r="60.0" fill="#66bb6a" fill-opacity="0.35" stroke="#2e7d32" stroke-dasharray="5 3"/>
+<circle cx="194" cy="146" r="5" fill="#2e7d32"/>
+<text x="194" y="82.0" text-anchor="middle" fill="#2e7d32" font-size="10">arvore</text>
+<circle cx="122" cy="674" r="60.0" fill="#66bb6a" fill-opacity="0.35" stroke="#2e7d32" stroke-dasharray="5 3"/>
+<circle cx="122" cy="674" r="5" fill="#2e7d32"/>
+<text x="122" y="610.0" text-anchor="middle" fill="#2e7d32" font-size="10">frutifera</text>
+<circle cx="266" cy="674" r="60.0" fill="#66bb6a" fill-opacity="0.35" stroke="#2e7d32" stroke-dasharray="5 3"/>
+<circle cx="266" cy="674" r="5" fill="#2e7d32"/>
+<text x="266" y="610.0" text-anchor="middle" fill="#2e7d32" font-size="10">frutifera</text>
+<polyline points="194,50 194,170 194,285.20000000000005" fill="none" stroke="#d32f2f" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="198" y="62" fill="#d32f2f" font-size="10">invasor_1</text>
+<polyline points="68.0,50 68.0,410 68.0,506 146,537.2" fill="none" stroke="#d32f2f" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="72.0" y="62" fill="#d32f2f" font-size="10">invasor_2</text>
+<polyline points="326.0,758.0 266,578 146,537.2" fill="none" stroke="#d32f2f" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="330.0" y="770.0" fill="#d32f2f" font-size="10">invasor_3</text>
+<circle clip-path="url(#lote)" cx="194" cy="98" r="168" fill="#1e88e5" fill-opacity="0.06" stroke="#1e88e5" stroke-width="0.8"/>
+<circle cx="194" cy="98" r="6" fill="#1e88e5"/>
+<text x="203" y="91" font-size="9" fill="#222">pir_frente</text>
+<circle clip-path="url(#lote)" cx="194" cy="254.0" r="96" fill="#1e88e5" fill-opacity="0.06" stroke="#1e88e5" stroke-width="0.8"/>
+<circle cx="194" cy="254.0" r="6" fill="#1e88e5"/>
+<text x="203" y="247.0" font-size="9" fill="#222">pir_entrada</text>
+<circle clip-path="url(#lote)" cx="68.0" cy="410" r="192" fill="#1e88e5" fill-opacity="0.06" stroke="#1e88e5" stroke-width="0.8"/>
+<circle cx="68.0" cy="410" r="6" fill="#1e88e5"/>
+<text x="77.0" y="403" font-size="9" fill="#222">pir_lat_esq</text>
+<circle clip-path="url(#lote)" cx="320.0" cy="410" r="192" fill="#1e88e5" fill-opacity="0.06" stroke="#1e88e5" stroke-width="0.8"/>
+<circle cx="320.0" cy="410" r="6" fill="#1e88e5"/>
+<text x="329.0" y="403" font-size="9" fill="#222">pir_lat_dir</text>
+<circle clip-path="url(#lote)" cx="194" cy="566.0" r="192" fill="#1e88e5" fill-opacity="0.06" stroke="#1e88e5" stroke-width="0.8"/>
+<circle cx="194" cy="566.0" r="6" fill="#1e88e5"/>
+<text x="203" y="559.0" font-size="9" fill="#222">pir_fundos</text>
+<rect x="188" y="284" width="12" height="12" fill="#f9a825" stroke="black"/>
+<text x="203" y="283" font-size="9" fill="#222">contato_porta</text>
+<rect x="140" y="524" width="12" height="12" fill="#f9a825" stroke="black"/>
+<text x="155" y="523" font-size="9" fill="#222">contato_janela_fundos</text>
+<path clip-path="url(#lote)" d="M 194 278.0 L -26.620799618265636 92.87716841027662 A 288 288 0 0 1 414.62079961826566 92.87716841027668 Z" fill="#8e24aa" fill-opacity="0.12" stroke="#8e24aa" stroke-width="0.8"/>
+<polygon points="194,270.0 202,284.0 186,284.0" fill="#8e24aa" stroke="black"/>
+<text x="203" y="271.0" font-size="9" fill="#222">cam_frente</text>
+<path clip-path="url(#lote)" d="M 242 530 L 462.62079961826566 715.1228315897233 A 288 288 0 0 1 21.379200381734364 715.1228315897233 Z" fill="#8e24aa" fill-opacity="0.12" stroke="#8e24aa" stroke-width="0.8"/>
+<polygon points="242,522 250,536 234,536" fill="#8e24aa" stroke="black"/>
+<text x="251" y="523" font-size="9" fill="#222">cam_fundos</text>
+<rect x="176" y="47" width="36" height="6" fill="#6d4c41"/><text x="194" y="42" text-anchor="middle" font-size="10">portao</text>
+<text x="363" y="54" font-weight="bold">Legenda</text>
+<circle cx="371" cy="72" r="6" fill="#1e88e5"/>
+<text x="389" y="76">Sensor PIR (circulo = alcance)</text>
+<polygon points="371,88 379,102 363,102" fill="#8e24aa"/>
+<text x="389" y="100">Camera IP (leque = campo de visao)</text>
+<rect x="365" y="114" width="12" height="12" fill="#f9a825" stroke="black"/>
+<text x="389" y="124">Contato magnetico (porta/janela)</text>
+<circle cx="371" cy="144" r="7" fill="#66bb6a" fill-opacity="0.4" stroke="#2e7d32" stroke-dasharray="3 2"/>
+<text x="389" y="148">Arvore (zona de exclusao)</text>
+<line x1="363" y1="168" x2="381" y2="168" stroke="#d32f2f" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="389" y="172">Rota de invasao simulada</text>
+<text x="363" y="206" font-weight="bold">Zonas (camadas)</text>
+<text x="363" y="226">perimetro: lateral_esq, lateral_dir → media</text>
+<text x="363" y="244">jardim: frente, fundos → alta</text>
+<text x="363" y="262">entrada: entrada → critica</text>
+<text x="50" y="806" fill="#555">Frente (rua) no topo · fundos embaixo · 1 m = 24 px</text>
+</svg>

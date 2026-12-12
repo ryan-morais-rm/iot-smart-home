@@ -3,6 +3,7 @@
 E um objeto de simulacao (nao roteia pacotes de verdade). Ele decide, a cada
 transmissao de um dispositivo, se o pacote passa, e com que latencia:
   * Wi-Fi: pode cair (falhas programadas) ou perder pacotes;
+  * Internet (link da operadora): pode cair; a LAN continua funcionando;
   * Ethernet: estavel e rapido.
 Quando a transmissao falha, o dispositivo guarda o evento na fila local e
 reenvia depois (requisito: funcionar durante queda de rede).
@@ -27,6 +28,7 @@ class Roteador:
         self.ips: dict[str, str] = {}
         self._proximo = {n: 100 for n in self.segmentos}      # DHCP simulado a partir do .100
         self.wifi_up = True
+        self.internet_up = True
         self.estat = {"enviados": 0, "perdidos": 0, "bloqueados_queda": 0}
 
     # --------------------------------------------------------- enderecamento
@@ -53,12 +55,15 @@ class Roteador:
 
     # ----------------------------------------------------------------- enlaces
     def atualizar(self, t: float) -> None:
-        """Aplica as falhas programadas e publica o status do roteador."""
-        up = not any(f["tipo"] == "wifi" and f["t"] <= t < f["t"] + f["duracao_s"] for f in self.falhas)
-        if up != self.wifi_up:
-            self.wifi_up = up
+        """Aplica as falhas programadas (wifi / internet) e publica o status."""
+        def fora(tipo: str) -> bool:
+            return any(f["tipo"] == tipo and f["t"] <= t < f["t"] + f["duracao_s"] for f in self.falhas)
+        wifi, internet = not fora("wifi"), not fora("internet")
+        if (wifi, internet) != (self.wifi_up, self.internet_up):
+            self.wifi_up, self.internet_up = wifi, internet
             self.bus.publish(TOPICO_STATUS.format(dispositivo="roteador"),
-                             {"wifi": "up" if up else "down", "sim_t": t}, retain=True)
+                             {"wifi": "up" if wifi else "down", "internet": "up" if internet else "down",
+                              "sim_t": t}, retain=True)
 
     def transmitir(self, dispositivo) -> tuple[bool, float]:
         """Retorna (passou?, latencia_ms)."""

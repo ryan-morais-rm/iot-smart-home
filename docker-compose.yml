@@ -80,10 +80,15 @@ services:
       DISPLAY_VERBOSE: "0"      # 1 = mostra cada evento de sensor
     networks: [iot]
 
-  # --------- STUB do Gabriel (Asterisk/URA/TTS). Ele substitui por o real.
-  servicos-stub:
+  # ---- camada de servicos SIMULADA (a real e do Gabriel, projeto independente)
+  servicos-sim:
     <<: *borda
-    command: python -m borda.servicos_stub
+    command: python -m borda.servicos_simulados
+    environment:
+      <<: *env
+      SAIDA_DIR: /data
+    volumes:
+      - ./saida:/data
     networks: [servicos]
 
   # ------------- simulador da borda (sensores, camera, roteador, atuadores)
@@ -109,7 +114,7 @@ services:
         condition: service_started
       display:
         condition: service_started
-      servicos-stub:
+      servicos-sim:
         condition: service_started
     restart: "no"
     networks: [iot]

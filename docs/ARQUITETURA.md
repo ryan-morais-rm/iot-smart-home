@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph IoT["Rede IoT 192.168.30.0/24 (Ryan)"]
+  subgraph IoT["Rede IoT 192.168.30.0/24 (este projeto)"]
     direction LR
     W["Mundo simulado<br/>gato · folha · galho · fruto · intruso"]
     PIR["Sensores PIR / contato<br/>(nós ESP32 virtuais)"]
@@ -17,8 +17,8 @@ flowchart LR
     DSP["Display (console)"]
   end
   BR(("Broker<br/>Mosquitto"))
-  subgraph SV["Rede de serviços 192.168.40.0/24 (Gabriel)"]
-    STUB["Asterisk · URA · TTS · MySQL<br/>(stub no lugar do real)"]
+  subgraph SV["Rede de serviços 192.168.40.0/24 (SIMULADA aqui)"]
+    STUB["Serviços simulados<br/>histórico SQLite · TTS em texto · URA sorteada · fila"]
   end
   W --> PIR & CAM
   PIR -- "UDP (MQTT-SN)" --> RT --> GW --> BR
@@ -32,6 +32,10 @@ flowchart LR
   BR --> LOG & DSP
 ```
 
+![Planta do terreno](planta.png)
+
+_Planta gerada por `python -m borda.planta` (SVG em `docs/planta.svg`)._
+
 O que é **de verdade**: Mosquitto, MQTT (paho), UDP entre nós e gateway, containers Docker, redes Docker separadas.
 O que é **simulado em Python (POO)**: terreno, atores, sensores, câmeras, roteador, atuadores, display.
 
@@ -44,7 +48,7 @@ sequenceDiagram
   participant G as Gateway
   participant B as Broker
   participant D as Decisão (HA)
-  participant S as Serviços (Gabriel)
+  participant S as Serviços (simulados)
   participant A as Atuadores
   I->>P: entra no campo de visão
   P->>G: evento (UDP)  /  câmera → MQTT direto
@@ -94,4 +98,7 @@ sequenceDiagram
 | Zonas em camadas (avançado) | `decisao.py`, `terreno.yaml` (`camadas`) |
 | Hash nas evidências (avançado) | `decisao.py` (`hash_evidencia`) |
 | Medições: falsos positivos, detecção, latência, MB/dia | `metricas.py` → `saida/relatorio.md` |
-| Planta 12×30 m, 3 árvores | `terreno.yaml`, `simulador.py` (`planta_ascii`) |
+| Calibração de parâmetros | `varredura.py` → `saida/varredura.md` |
+| Asterisk/URA/TTS, MySQL, fila de notificações (parte do Gabriel) | **só simulados** em `servicos_simulados.py` (ver `DOCUMENTO_FINAL.md`) |
+| VPN / acesso remoto (parte do Gabriel) | **não implementado** |
+| Planta 12×30 m, 3 árvores | `terreno.yaml`, `planta.py` → `docs/planta.svg`, `simulador.py` (`planta_ascii`) |

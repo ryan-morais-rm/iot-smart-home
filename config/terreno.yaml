@@ -44,7 +44,8 @@ rede:
     - {de: cameras,  para: internet, porta: "*",        acao: negar}
   # Quedas de rede programadas (testa a fila local / funcionamento offline)
   falhas:
-    - {t: 1750, duracao_s: 90, tipo: wifi}
+    - {t: 1750, duracao_s: 90, tipo: wifi}        # invasor_2: nos retem eventos na fila local
+    - {t: 2640, duracao_s: 120, tipo: internet}   # invasor_3: ligacao fica na fila ate a internet voltar
 
 # --------------------------------------------------------- dispositivos
 dispositivos:

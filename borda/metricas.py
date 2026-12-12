@@ -19,7 +19,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .bus import Bus, MqttBus, dormir_para_sempre
-from .dominio import (TOPICO_FIM, TOPICO_INICIO, TOPICO_OCORRENCIA, Evento)
+from .dominio import (TOPICO_FIM, TOPICO_INICIO, TOPICO_NOTIFICACAO, TOPICO_OCORRENCIA, Evento)
 
 
 def _pct(valores: list[float], p: float) -> float:
@@ -40,6 +40,7 @@ class MetricasColetor:
         self.latencias_ms: list[float] = []
         self.eventos_com_fila = 0
         self.alertas: list[dict] = []
+        self.notificacoes: list[dict] = []
 
     def registrar_evento(self, ev: Evento, recebido_em: float) -> None:
         self.eventos.append(ev)
@@ -138,11 +139,34 @@ class MetricasColetor:
                 "atraso_max_fila_s": round(max([a["atraso_fila_s"] for a in self.alertas] + [0]), 1),
                 "filas": fim.get("fila", {}),
             },
+            "servicos_simulados": self._servicos(),
             "video": {
                 "por_camera": fim.get("video", {}), "mb_simulados": round(mb_total, 1),
                 "mb_por_dia_estimado": round(mb_total * 86400 / duracao, 0),
-                "local_armazenamento": "SSD do servidor local (simulado; politica de retencao a definir com o Gabriel)",
+                "local_armazenamento": "nao gravado de fato (estimativa por bitrate); politica de retencao fora do escopo desta parte",
             },
+        }
+
+    def _servicos(self) -> dict:
+        """Resumo da camada de servicos SIMULADA (nao e a parte do Gabriel)."""
+        final: dict[str, dict] = {}
+        enfileiradas = set()
+        for n in self.notificacoes:
+            if n["estado"] == "enfileirada":
+                enfileiradas.add(n["alerta_id"])
+            else:
+                final[n["alerta_id"]] = n                      # ultimo estado vence
+        entregues = [n for n in final.values() if n["estado"] == "entregue"]
+        disparo = [n["disparo_ms"] for n in entregues if n["atraso_s_sim"] == 0]
+        return {
+            "aviso": "SIMULADO: sem telefonia, sem VPN, sem MySQL. Nao substitui as medicoes do Gabriel.",
+            "ocorrencias_recebidas": len(self.alertas),
+            "notificacoes_entregues": len(entregues),
+            "sem_atendimento": sum(1 for n in final.values() if n["estado"] == "sem_atendimento"),
+            "enfileiradas_por_queda_de_internet": len(enfileiradas),
+            "atraso_max_por_fila_s_sim": max([n["atraso_s_sim"] for n in final.values()] + [0]),
+            "disparo_da_chamada_ms_media": round(sum(disparo) / len(disparo), 1) if disparo else 0,
+            "tentativas_medias": round(sum(n["tentativas"] for n in entregues) / len(entregues), 2) if entregues else 0,
         }
 
     # ------------------------------------------------------------ saidas
@@ -184,6 +208,14 @@ class MetricasColetor:
               f"- Eventos retidos na fila durante queda de Wi-Fi: **{rd['eventos_retidos_em_fila']}**",
               f"- Maior atraso por fila em um alerta: **{rd['atraso_max_fila_s']} s simulados**",
               f"- Roteador (tentativas bloqueadas = Wi-Fi fora): {rd['roteador']}", "",
+              "## Camada de servicos (SIMULADA)", "",
+              f"> {r['servicos_simulados']['aviso']}", "",
+              f"- Ocorrencias recebidas: {r['servicos_simulados']['ocorrencias_recebidas']} · notificacoes entregues: "
+              f"{r['servicos_simulados']['notificacoes_entregues']} · sem atendimento: {r['servicos_simulados']['sem_atendimento']}",
+              f"- Notificacoes que ficaram na fila por queda de internet: **{r['servicos_simulados']['enfileiradas_por_queda_de_internet']}** "
+              f"(maior atraso: {r['servicos_simulados']['atraso_max_por_fila_s_sim']} s simulados)",
+              f"- Disparo da chamada simulada (media): {r['servicos_simulados']['disparo_da_chamada_ms_media']} ms · "
+              f"tentativas medias: {r['servicos_simulados']['tentativas_medias']}", "",
               "## Video", "", "| Camera | Resolucao | Segundos gravados | MB |", "|---|---|---|---|"]
         for cam, c in v["por_camera"].items():
             L.append(f"| {cam} | {c['resolucao']}@{c['fps']}fps, {c['bitrate_kbps']} kbps | {c['segundos_gravados']:.0f} | {c['mb']} |")
@@ -206,6 +238,7 @@ class Logger:
         self.saida.mkdir(parents=True, exist_ok=True)
         self.bus.subscribe("residencia/sensores/#", self.ao_sensor)
         self.bus.subscribe(TOPICO_OCORRENCIA, self.ao_alerta)
+        self.bus.subscribe(TOPICO_NOTIFICACAO, lambda t, d: self.metricas.notificacoes.append(d))
         self.bus.subscribe(TOPICO_INICIO, self.ao_inicio)
         self.bus.subscribe(TOPICO_FIM, self.ao_fim)
 

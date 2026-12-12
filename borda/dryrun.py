@@ -17,7 +17,7 @@ from .decisao import MotorDecisao
 from .display import DisplayConsole
 from .gateway import GatewayMqttSn
 from .metricas import Logger
-from .servicos_stub import ServicoNotificacaoStub
+from .servicos_simulados import Historico, ServicosSimulados
 from .simulador import Simulador
 from .transporte import LocalSnTransporte
 
@@ -29,11 +29,12 @@ def montar(cfg: dict | None = None, saida: str = "saida", verbose: bool = True, 
     display = DisplayConsole(bus, verbose=False)
     logger = Logger(bus, Path(saida), atraso_final_s=0)
     motor = MotorDecisao(bus, cfg)
-    stub = ServicoNotificacaoStub(bus, atraso_s=0)
+    servicos = ServicosSimulados(bus, Historico(Path(saida) / "historico.db"), atraso_s=0)
     if verbose:
         display.iniciar()
-    logger.iniciar(); motor.iniciar(); stub.iniciar()
+    logger.iniciar(); motor.iniciar(); servicos.iniciar()
     sim = Simulador(cfg, bus, LocalSnTransporte(gateway), verbose=verbose, **kw)
+    sim.servicos = servicos
     return sim, logger, motor, display
 
 

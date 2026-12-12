@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+saida/eventos.jsonl
+saida/historico.db
+saida/relatorio.json
+saida/relatorio.md
+saida/varredura.md

@@ -28,6 +28,7 @@ class DisplayConsole:
         self.alertas: list[dict] = []
         self.atuadores: dict[str, str] = {}
         self.wifi = "up"
+        self.internet = "up"
 
     def iniciar(self) -> None:
         self.bus.subscribe("residencia/#", self.ao_msg)
@@ -57,9 +58,17 @@ class DisplayConsole:
                 if antes != dados["estado"] and (dados["estado"] == "ligado" or antes == "ligado"):
                     icone = "🔊" if dados["tipo"] == "sirene" else "💡"
                     print(_c(f"{icone} {dados['id']} -> {dados['estado']}", "amarelo" if dados["estado"] == "ligado" else "cinza"), flush=True)
-            elif "wifi" in dados and dados["wifi"] != self.wifi:
-                self.wifi = dados["wifi"]
-                print(_c(f"📡 ROTEADOR: Wi-Fi {self.wifi.upper()} (t={dados['sim_t']:.0f}s)", "verde" if self.wifi == "up" else "vermelho"), flush=True)
+            elif "wifi" in dados:
+                for enlace in ("wifi", "internet"):
+                    if dados[enlace] != getattr(self, enlace):
+                        setattr(self, enlace, dados[enlace])
+                        nome = "Wi-Fi" if enlace == "wifi" else "Internet"
+                        print(_c(f"📡 ROTEADOR: {nome} {dados[enlace].upper()} (t={dados['sim_t']:.0f}s)",
+                                 "verde" if dados[enlace] == "up" else "vermelho"), flush=True)
+        elif topico == "residencia/servicos/notificacao":
+            cor = "ciano" if dados["estado"] == "entregue" else "amarelo"
+            extra = f" (atraso {dados['atraso_s_sim']:.0f}s sim.)" if dados["atraso_s_sim"] else ""
+            print(_c(f"📞 {dados['alerta_id']}: notificacao {dados['estado']}{extra}", cor), flush=True)
         elif topico == TOPICO_INICIO:
             self.por_zona.clear(); self.alertas.clear()
             print(_c("\n=== SIMULACAO INICIADA ===", "neg"), flush=True)
@@ -72,7 +81,7 @@ class DisplayConsole:
         ligados = [k for k, v in self.atuadores.items() if v == "ligado"] or ["nenhum"]
         zonas = ", ".join(f"{z}:{n}" for z, n in sorted(self.por_zona.items())) or "-"
         print(_c("┌─ PAINEL " + "─" * 50, "ciano"))
-        print(f"│ Wi-Fi: {self.wifi}   alertas: {len(self.alertas)}   atuadores ligados: {', '.join(ligados)}")
+        print(f"│ Wi-Fi: {self.wifi}  Internet: {self.internet}   alertas: {len(self.alertas)}   atuadores ligados: {', '.join(ligados)}")
         print(f"│ eventos brutos por zona: {zonas}")
         print(_c("└" + "─" * 59, "ciano"), flush=True)
 

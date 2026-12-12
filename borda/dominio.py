@@ -15,6 +15,7 @@ TOPICO_OCORRENCIA = RAIZ + "/ocorrencias/confirmada"           # decisao -> serv
 TOPICO_RESPOSTA = RAIZ + "/ocorrencias/resposta"               # servicos (URA) -> decisao
 TOPICO_COMANDO = RAIZ + "/comandos/{zona}/{atuador}"           # decisao -> atuadores
 TOPICO_STATUS = RAIZ + "/status/{dispositivo}"                 # retained (online/estado)
+TOPICO_NOTIFICACAO = RAIZ + "/servicos/notificacao"            # camada de servicos -> metricas
 TOPICO_INICIO = RAIZ + "/sistema/inicio"                       # simulacao (metricas)
 TOPICO_FIM = RAIZ + "/sistema/fim"
 

@@ -51,6 +51,14 @@ _inclui a latencia simulada do enlace (Roteador); exclui eventos retidos em fila
 - Maior atraso por fila em um alerta: **40.0 s simulados**
 - Roteador (tentativas bloqueadas = Wi-Fi fora): {'enviados': 221, 'perdidos': 6, 'bloqueados_queda': 324}
 
+## Camada de servicos (SIMULADA)
+
+> SIMULADO: sem telefonia, sem VPN, sem MySQL. Nao substitui as medicoes do Gabriel.
+
+- Ocorrencias recebidas: 8 · notificacoes entregues: 8 · sem atendimento: 0
+- Notificacoes que ficaram na fila por queda de internet: **2** (maior atraso: 59.0 s simulados)
+- Disparo da chamada simulada (media): 0.9 ms · tentativas medias: 1.0
+
 ## Video
 
 | Camera | Resolucao | Segundos gravados | MB |
